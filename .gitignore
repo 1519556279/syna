@@ -1,0 +1,26 @@
+# 运行时与生成物（本地可重建）
+runtime/
+models/
+dist/
+build/
+__pycache__/
+*.pyc
+
+# 个人数据（绝不入库）
+notes/
+imports/
+exports/
+index/
+backups/
+config.local.json
+
+# 本地状态与日志
+.runtime-port
+.runtime-token
+*.log
+last-test*
+
+# 打包与环境
+.env
+*.zip
+知识库.cmd.local

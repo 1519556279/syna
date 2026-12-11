@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "model": "BAAI/bge-small-zh-v1.5",
+  "threads": 4,
+  "semantic_min_score": 0.556,
+  "lexical_min_score": 0.0,
+  "weak_evidence_min_score": 0.50,
+  "coverage_min_score": 0.35,
+  "coverage_weight": 0.40,
+  "embedding_chunk_chars": 1200,
+  "notes_are_source_of_truth": true,
+  "platform": "windows-x64"
+}

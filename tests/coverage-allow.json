@@ -1,0 +1,15 @@
+{
+ "D:/项目文件/数据库/knowledge/app/knowledge.py": {
+  "25": "环境适配分支：只有从打包后的 dist 启动、runtime/packages 尚未进 sys.path 时才会执行；单元测试与开发态都由调用方先插入路径，故不可达。保留是为了打包产物能独立找到依赖",
+  "32": "同上：APP_DIR 进 sys.path 的分支只在按脚本/打包方式直接运行 knowledge.py 时触发，测试里经过 import 已存在，因此不覆盖",
+  "584": "global 声明是编译期语句、不产生字节码行事件，sys.settrace 的行级探针永远报告未命中；其实际效果（首次计算后 memo 复用）由 test_perf_fix 固定 K._EMBEDDING_CHUNKS_SHA 后复用验证",
+  "980": "nonlocal 声明同样是编译期语句、无字节码行事件，行级探针必然报告未命中；分批 emit 的真实逻辑（空 texts 降级、new_chunks 计数）由 tests/test_perf_fix.py::test_empty_chunks_degrade_with_warning 覆盖",
+  "1612": "防御分支：restore_backup 前面已拒绝绝对路径、'..'、首段不在白名单、盘符与数据流路径，且 ZIP 条目由本函数自己解出（跳过目录、按普通文件写入，不还原符号链接），故 joinpath(...).resolve() 不可能越出 imported。保留是为了将来放宽路径校验或支持符号链接时不会静默写到恢复目录之外",
+  "1691": "防御分支：restore_backup 先调 prepare()，prepare 必建 notes 与 templates（实测两目录恒存在），故 merged 的 new 目录通常存在，mkdir 分支不可达。保留是为了 merged 组装逻辑改成按需复制时不会少建目录",
+  "1716": "防御分支：加密 zip 抛的 RuntimeError 已被上面的 'encrypt' 分支转成 KnowledgeError（由 tests/test_api_robustness.py::test_encrypted_zip_is_400 覆盖）；走到这行意味着一个非加密的 RuntimeError，属于 zipfile 罕见内部错误，保留裸 raise 是为了不吞掉真实编程错误、原样进日志与本层处理"
+ },
+ "D:/项目文件/数据库/knowledge/app/mcp_server.py": {
+  "486": "防御分支：_selftest 的 stdio 子进程往返只在子进程启动失败/超时时走到异常兜底；正常路径（子进程起得来）由 tests/test_mcp_server.py::BranchCoverageTests::test_selftest_runs_in_process 覆盖，保留是为了自检不因环境问题抛栈",
+  "505": "global 声明是编译期语句、不产生字节码行事件，行级探针必然报告未命中；其实际效果（main 里改 ROOT 后 handler 用新根目录）由 tests/test_mcp_server.py::BranchCoverageTests::test_main_serves_empty_stdin 断言"
+ }
+}

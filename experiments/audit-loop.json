@@ -1,0 +1,49 @@
+{
+ "gates": [
+  {
+   "name": "单元测试",
+   "passed": true
+  },
+  {
+   "name": "覆盖率",
+   "passed": true
+  },
+  {
+   "name": "随机不变量",
+   "passed": true
+  },
+  {
+   "name": "配置空间穷举",
+   "passed": true
+  },
+  {
+   "name": "接口输入空间穷举",
+   "passed": true
+  },
+  {
+   "name": "全局规则写入穷举",
+   "passed": true
+  },
+  {
+   "name": "备份恢复穷举",
+   "passed": true
+  },
+  {
+   "name": "卡片录入穷举",
+   "passed": true
+  },
+  {
+   "name": "并发写入穷举",
+   "passed": true
+  },
+  {
+   "name": "对抗输入穷举",
+   "passed": true
+  },
+  {
+   "name": "真实库 doctor",
+   "passed": true
+  }
+ ],
+ "failed": []
+}

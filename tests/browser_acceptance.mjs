@@ -1,0 +1,15 @@
+const { pathToFileURL } = await import("node:url");
+const task = await taskSpace("knowledge-base-acceptance-final");
+const page = task.page("p1");
+const url = pathToFileURL("D:\\AI\\screenshots\\knowledge-base\\验收报告.html").href;
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+await page.goto(url);
+await page.waitForLoadState();
+const desktop = await page.screenshot({ path: "D:/AI/screenshots/knowledge-base/desktop-acceptance.png" });
+const desktopAudit = await page.evaluate(() => ({ title: document.title, viewport: innerWidth, documentWidth: document.documentElement.scrollWidth, metrics: document.querySelectorAll(".metric").length, panels: document.querySelectorAll(".panel").length, background: getComputedStyle(document.body).backgroundColor }));
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+await page.reload();
+await page.waitForLoadState();
+const mobile = await page.screenshot({ path: "D:/AI/screenshots/knowledge-base/mobile-acceptance.png" });
+const mobileAudit = await page.evaluate(() => ({ viewport: innerWidth, documentWidth: document.documentElement.scrollWidth, columns: getComputedStyle(document.querySelector(".columns")).gridTemplateColumns, metricsPerRow: getComputedStyle(document.querySelector(".grid")).gridTemplateColumns }));
+console.log({ taskSpaceId: task.spaceId, desktop, mobile, desktopAudit, mobileAudit });

@@ -1,0 +1,8 @@
+{
+  "app_version": "0.2.1",
+  "engine": "knowledge.py",
+  "feed": "https://raw.githubusercontent.com/1519556279/syna/main/update.json",
+  "download_url": "",
+  "latest_version": "",
+  "release_notes": ""
+}

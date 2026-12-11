@@ -1,0 +1,6 @@
+{
+  "version": "0.2.1",
+  "url": "https://github.com/1519556279/syna/releases/download/v0.2.1/MemoryBase-0.2.1-win64.zip",
+  "sha256": "11b2b3769b4b744ec60191b1b062d3b6f0f8ac4fbd5522b0e9d9bbd552469286",
+  "notes": "0.2.1：设置页新增 GitHub 主页与支持作者入口；发行包更新源接入 GitHub Releases。"
+}
