@@ -22,7 +22,8 @@ jobs:
       SIGNPATH_ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
       SIGNPATH_PROJECT: ${{ vars.SIGNPATH_PROJECT_SLUG }}
       SIGNPATH_POLICY: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
-      SIGNPATH_CONFIG: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG }}
+      SIGNPATH_LAUNCHER_CONFIG: ${{ vars.SIGNPATH_LAUNCHER_CONFIG_SLUG }}
+      SIGNPATH_SETUP_CONFIG: ${{ vars.SIGNPATH_SETUP_CONFIG_SLUG }}
     steps:
       - uses: actions/checkout@v4
 
@@ -76,7 +77,7 @@ jobs:
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
           project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
           signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
-          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG || 'default' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_LAUNCHER_CONFIG_SLUG || 'default' }}
           github-artifact-id: ${{ steps.upload-app.outputs.artifact-id }}
           wait-for-completion: true
           output-artifact-directory: dist/signed-app
@@ -116,7 +117,7 @@ jobs:
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
           project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
           signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
-          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG || 'default' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_SETUP_CONFIG_SLUG || 'default' }}
           github-artifact-id: ${{ steps.upload-setup.outputs.artifact-id }}
           wait-for-completion: true
           output-artifact-directory: dist/signed-setup
@@ -146,7 +147,7 @@ jobs:
           git add update.json
           git diff --cached --quiet; if ($LASTEXITCODE -ne 0) {
             git commit -m "chore: update.json for ${{ github.ref_name }}"
-            git push
+            git push origin HEAD:main
           }
 
       - name: Keep unsigned artifacts for inspection
