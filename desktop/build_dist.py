@@ -366,6 +366,9 @@ def build_exe() -> dict:
 
 def main() -> int:
     ver = APP_VER
+    if "--zip-only" in sys.argv:
+        print(zipit(ver))
+        return 0
     info = assemble()
     exe_info = build_exe()
     exe_path = OUT / "通感.exe"
