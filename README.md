@@ -1,5 +1,7 @@
 # 通感 Syna · 本地经验库
 
+[English](README.en.md) · [签名说明](docs/SIGNING.md)
+
 > 把踩过的坑变成下次能直接搜到的经验。数据全在本机，Markdown 是真源，不联网也能用。
 
 通感是一个 Windows 桌面经验库：平时把可复用的结论、排障过程、验证过的做法写成卡片；下次遇到类似问题，用大白话说一句，就能找回以前的做法。
@@ -10,19 +12,32 @@
 - **Agent 接入**：内置 MCP 服务与 Skill 安装器，DSH / Claude Code / Cursor / 任意 MCP 客户端都能查经验、沉淀候选。
 - **可搬走**：整个目录复制到另一台电脑即可继续用；备份是普通 zip。
 
+![经验库总览](docs/assets/overview-1440.png)
+
+<p align="center">
+  <img src="docs/assets/overview-390.png" width="320" alt="手机尺寸总览">
+</p>
+
 作者主页：<https://github.com/1519556279>
 
 ---
 
 ## 快速开始（普通用户）
 
-1. 到 [Releases](../../releases/latest) 下载 `Syna-Setup-0.2.1.exe`。
+1. 到 [Releases](https://github.com/1519556279/syna/releases/latest) 下载 `Syna-Setup-0.2.1.exe` 和 `SHA256SUMS.txt`，先校验：
+
+```powershell
+Get-FileHash .\Syna-Setup-0.2.1.exe -Algorithm SHA256
+# 与 SHA256SUMS.txt 里的值一致再安装
+```
+
 2. 双击安装，向导里可以改安装目录（默认 `%LOCALAPPDATA%\Programs\通感`，不需要管理员权限）。
 3. 勾选「创建桌面快捷方式」；需要开机常驻可再勾「开机自动在托盘常驻」。
 4. 安装完成后从桌面 / 开始菜单打开「通感」，首次启动在「设置 → Agent 接入」里按需点一次「安装 / 修复 Skill」。
 
 > 安装包已自带 Python 运行时和向量模型，不需要另外装环境。
 > Windows 10/11 需要 WebView2 运行时；Win11 自带，Win10 若缺失会提示下载。
+> 当前安装包**尚未做 Authenticode 签名**，SmartScreen 可能提示“未知发布者”；校验方式与后续签名计划见 [docs/SIGNING.md](docs/SIGNING.md)。
 
 卸载：Windows「设置 → 应用」里卸载「通感」，或开始菜单里的「卸载 通感」。默认保留 `notes/`、`imports/`、`index/` 数据；要连数据一起删，手动删除安装目录即可。
 
@@ -155,7 +170,7 @@ git add update.json desktop/version.json && git commit -m "release vX.Y.Z" && gi
 
 ## 代码签名
 
-Windows 安装包与主程序使用 [SignPath Foundation](https://signpath.org/) 提供的免费开源代码签名服务签名（申请与接入中）。证书由 SignPath Foundation 签发，私钥保存在其 HSM 中，构建由 GitHub Actions 从本仓库源码完成。
+当前 Release **未做 Authenticode 签名**，SmartScreen 可能提示“未知发布者”。SignPath Foundation 的免费申请未通过（项目公开可见度不足），后续计划与 Certum 开源证书的接入步骤见 [docs/SIGNING.md](docs/SIGNING.md)。
 
 ## 隐私
 
