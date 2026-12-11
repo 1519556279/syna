@@ -2,6 +2,8 @@
 
 [English](README.en.md) · [签名说明](docs/SIGNING.md)
 
+[![CI](https://github.com/1519556279/syna/actions/workflows/release.yml/badge.svg)](https://github.com/1519556279/syna/actions/workflows/release.yml)
+
 > 把踩过的坑变成下次能直接搜到的经验。数据全在本机，Markdown 是真源，不联网也能用。
 
 通感是一个 Windows 桌面经验库：平时把可复用的结论、排障过程、验证过的做法写成卡片；下次遇到类似问题，用大白话说一句，就能找回以前的做法。

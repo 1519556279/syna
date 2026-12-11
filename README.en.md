@@ -2,6 +2,8 @@
 
 [中文](README.md)
 
+[![CI](https://github.com/1519556279/syna/actions/workflows/release.yml/badge.svg)](https://github.com/1519556279/syna/actions/workflows/release.yml)
+
 > Turn the problems you already solved into experience you can find again. Everything stays on your machine; Markdown is the source of truth.
 
 Syna is a Windows desktop knowledge base for reusable conclusions, troubleshooting notes, and verified procedures. Write a card once; next time, ask in plain language and get the old answer back.
