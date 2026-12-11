@@ -16,17 +16,17 @@
 
 ## 快速开始（普通用户）
 
-1. 到 [Releases](../../releases/latest) 下载 `MemoryBase-0.2.1-win64.zip`。
-2. 解压到任意目录（路径可以有中文和空格）。
-3. 任选一种启动：
-   - 双击 `通感.exe`：免安装，托盘常驻并打开界面。
-   - 双击 `安装.cmd`：在桌面 / 开始菜单创建快捷方式，可选开机自启。
-4. 首次启动后，在「设置 → Agent 接入」里按需点一次「安装 / 修复 Skill」。
+1. 到 [Releases](../../releases/latest) 下载 `Syna-Setup-0.2.1.exe`。
+2. 双击安装，向导里可以改安装目录（默认 `%LOCALAPPDATA%\Programs\通感`，不需要管理员权限）。
+3. 勾选「创建桌面快捷方式」；需要开机常驻可再勾「开机自动在托盘常驻」。
+4. 安装完成后从桌面 / 开始菜单打开「通感」，首次启动在「设置 → Agent 接入」里按需点一次「安装 / 修复 Skill」。
 
-> 发行包已自带 Python 运行时和向量模型，不需要另外装环境。
+> 安装包已自带 Python 运行时和向量模型，不需要另外装环境。
 > Windows 10/11 需要 WebView2 运行时；Win11 自带，Win10 若缺失会提示下载。
 
-卸载：双击 `卸载.cmd`，默认保留 `notes/`、`imports/`、`index/` 数据；加 `-PurgeData` 才连数据一起删。
+卸载：Windows「设置 → 应用」里卸载「通感」，或开始菜单里的「卸载 通感」。默认保留 `notes/`、`imports/`、`index/` 数据；要连数据一起删，手动删除安装目录即可。
+
+> 免安装版仍在 Release 里提供：`MemoryBase-0.2.1-win64.zip`，解压后双击 `通感.exe`。
 
 ## 从源码运行（开发）
 
@@ -143,11 +143,13 @@ python experiments/retrieval-bench/verify_real.py
 
 ```powershell
 # 1) 改 desktop/version.json 的 app_version
-# 2) 构建 + 写 update.json + 上传 Release
+# 2) 构建 zip + Setup.exe + 写 update.json + 上传 Release
 python desktop/release.py --repo 1519556279/syna --upload --notes "这一版改了什么"
 # 3) 提交更新清单，客户端下次检查更新即可看到
 git add update.json desktop/version.json && git commit -m "release vX.Y.Z" && git push
 ```
+
+`release.py` 会调用 `build_installer.py` 用 Inno Setup 生成 `Syna-Setup-X.Y.Z.exe`（找不到 ISCC 时加 `--no-installer` 只发 zip）。安装器给新用户，zip 给自动更新和便携使用。
 
 客户端只读仓库根目录的 `update.json`：版本更高时提示更新，下载 zip 后校验 sha256，再交给内置 applier 停服、备份、替换、健康检查与回滚。
 
