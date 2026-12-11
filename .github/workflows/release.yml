@@ -18,6 +18,8 @@ jobs:
   build:
     runs-on: windows-latest
     env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
       SIGNPATH_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
       SIGNPATH_ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
       SIGNPATH_PROJECT: ${{ vars.SIGNPATH_PROJECT_SLUG }}
