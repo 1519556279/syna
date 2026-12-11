@@ -139,6 +139,18 @@ python experiments/retrieval-bench/verify_real.py
 
 改检索相关代码后，后两条必须同时通过；参数调整要有扫描依据，不凭直觉改。
 
+## 发版（维护者）
+
+```powershell
+# 1) 改 desktop/version.json 的 app_version
+# 2) 构建 + 写 update.json + 上传 Release
+python desktop/release.py --repo 1519556279/syna --upload --notes "这一版改了什么"
+# 3) 提交更新清单，客户端下次检查更新即可看到
+git add update.json desktop/version.json && git commit -m "release vX.Y.Z" && git push
+```
+
+客户端只读仓库根目录的 `update.json`：版本更高时提示更新，下载 zip 后校验 sha256，再交给内置 applier 停服、备份、替换、健康检查与回滚。
+
 ## License
 
 MIT © 2026 YG

@@ -34,6 +34,8 @@ def main() -> int:
     ap.add_argument("--notes", default="", help="更新说明（写进 update.json 与 Release）")
     ap.add_argument("--no-build", action="store_true", help="跳过构建，直接用现有 zip")
     ap.add_argument("--upload", action="store_true", help="调用 gh release create 上传")
+    ap.add_argument("--publish-dir", default="publish/syna",
+                    help="公开仓库工作目录（会同步写一份 update.json）")
     args = ap.parse_args()
 
     ver = json.loads((ROOT / "desktop" / "version.json").read_text(encoding="utf-8"))["app_version"]
@@ -52,9 +54,12 @@ def main() -> int:
         "sha256": digest,
         "notes": args.notes or f"通感 {ver}",
     }
-    (ROOT / "update.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    body = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+    (ROOT / "update.json").write_text(body, encoding="utf-8")
+    pub = (ROOT / args.publish_dir).resolve()
+    if pub.is_dir():
+        (pub / "update.json").write_text(body, encoding="utf-8")
+        print(f"update.json 已同步: {pub / 'update.json'}")
     print(f"update.json 已写入: {ROOT / 'update.json'}")
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
 
