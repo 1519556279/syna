@@ -1,0 +1,160 @@
+name: build-and-sign
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      SIGNPATH_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+      SIGNPATH_ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+      SIGNPATH_PROJECT: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+      SIGNPATH_POLICY: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+      SIGNPATH_CONFIG: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Prepare bundled runtime
+        shell: pwsh
+        run: |
+          $dst = "runtime/python/cpython-3.12-windows-x86_64-none"
+          New-Item -ItemType Directory -Force -Path $dst | Out-Null
+          Copy-Item "$env:pythonLocation\*" $dst -Recurse -Force
+          & "$dst\python.exe" -m ensurepip --upgrade
+          & "$dst\python.exe" -m pip install --upgrade pip
+          & "$dst\python.exe" -m pip install -r requirements.txt
+
+      - name: Download embedding model
+        shell: pwsh
+        run: |
+          & "runtime/python/cpython-3.12-windows-x86_64-none/python.exe" app/knowledge.py download-model
+
+      - name: Build portable tree
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          python desktop/build_dist.py --no-zip
+
+      - name: Detect SignPath configuration
+        id: signpath
+        shell: pwsh
+        run: |
+          $ok = $env:SIGNPATH_TOKEN -and $env:SIGNPATH_ORG -and $env:SIGNPATH_PROJECT -and $env:SIGNPATH_POLICY
+          "enabled=$($ok.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+
+      - name: Upload unsigned launcher
+        id: upload-app
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: syna-launcher-unsigned
+          path: dist/MemoryBase/通感.exe
+          archive: false
+          if-no-files-found: error
+
+      - name: Sign launcher
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG || 'default' }}
+          github-artifact-id: ${{ steps.upload-app.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/signed-app
+          skip-decompress: true
+
+      - name: Replace launcher with signed copy
+        if: steps.signpath.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $signed = Get-ChildItem dist/signed-app -Filter *.exe -Recurse | Select-Object -First 1
+          if (-not $signed) { throw "SignPath 未返回签名的 通感.exe" }
+          Copy-Item $signed.FullName "dist/MemoryBase/通感.exe" -Force
+          Get-AuthenticodeSignature "dist/MemoryBase/通感.exe" | Format-List Status, SignerCertificate
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $ver = (Get-Content desktop/version.json -Raw | ConvertFrom-Json).app_version
+          python desktop/build_installer.py --version $ver
+
+      - name: Upload unsigned installer
+        id: upload-setup
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: syna-setup-unsigned
+          path: dist/Syna-Setup-*.exe
+          archive: false
+          if-no-files-found: error
+
+      - name: Sign installer
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG || 'default' }}
+          github-artifact-id: ${{ steps.upload-setup.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/signed-setup
+          skip-decompress: true
+
+      - name: Replace installer with signed copy
+        if: steps.signpath.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $signed = Get-ChildItem dist/signed-setup -Filter *.exe -Recurse | Select-Object -First 1
+          if (-not $signed) { throw "SignPath 未返回签名的 Setup.exe" }
+          $target = Get-ChildItem dist -Filter "Syna-Setup-*.exe" | Select-Object -First 1
+          Copy-Item $signed.FullName $target.FullName -Force
+          Get-AuthenticodeSignature $target.FullName | Format-List Status, SignerCertificate
+
+      - name: Rebuild portable zip with signed launcher
+        shell: pwsh
+        run: python desktop/build_dist.py --zip-only
+
+      - name: Publish release
+        if: steps.signpath.outputs.enabled == 'true' && startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          python desktop/release.py --repo "${{ github.repository }}" --no-build --upload
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          git diff --cached --quiet; if ($LASTEXITCODE -ne 0) {
+            git commit -m "chore: update.json for ${{ github.ref_name }}"
+            git push
+          }
+
+      - name: Keep unsigned artifacts for inspection
+        if: steps.signpath.outputs.enabled != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: syna-unsigned
+          path: |
+            dist/Syna-Setup-*.exe
+            dist/MemoryBase-*-win64.zip
+          if-no-files-found: error
