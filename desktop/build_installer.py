@@ -41,15 +41,22 @@ def main() -> int:
         raise SystemExit("dist/MemoryBase 不完整：先运行 desktop/build_dist.py")
     iscc = find_iscc()
     print(f"ISCC: {iscc}")
-    # Inno Setup 5 是 ANSI 编译器：UTF-8 源码里的中文会变乱码，这里生成 GBK 临时副本。
-    tmp_iss = ROOT / "desktop" / "_installer_gbk.iss"
-    tmp_isl = ROOT / "desktop" / "_installer_gbk.isl"
+    # Inno 6+ 是 Unicode 编译器，直接读 UTF-8；Inno 5 是 ANSI，必须转 GBK。
+    banner = subprocess.run([iscc, "/?"], capture_output=True, text=True,
+                            errors="ignore").stdout
+    unicode_iscc = "Inno Setup 6" in banner or "Inno Setup 7" in banner
+    tmp_iss = ROOT / "desktop" / "_installer_tmp.iss"
+    tmp_isl = ROOT / "desktop" / "_installer_tmp.isl"
     try:
-        tmp_isl.write_bytes((ROOT / "desktop" / "ChineseSimplified5.isl")
-                            .read_text(encoding="utf-8").encode("gbk"))
         text = ISS.read_text(encoding="utf-8").replace(
             'ChineseSimplified5.isl', tmp_isl.name)
-        tmp_iss.write_bytes(text.encode("gbk"))
+        isl = (ROOT / "desktop" / "ChineseSimplified5.isl").read_text(encoding="utf-8")
+        if unicode_iscc:
+            tmp_isl.write_text(isl, encoding="utf-8-sig")
+            tmp_iss.write_text(text, encoding="utf-8-sig")
+        else:
+            tmp_isl.write_bytes(isl.encode("gbk"))
+            tmp_iss.write_bytes(text.encode("gbk"))
         subprocess.run([iscc, f"/DMyAppVersion={ver}", str(tmp_iss)], cwd=ROOT, check=True)
     finally:
         tmp_iss.unlink(missing_ok=True)
