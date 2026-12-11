@@ -153,6 +153,14 @@ git add update.json desktop/version.json && git commit -m "release vX.Y.Z" && gi
 
 客户端只读仓库根目录的 `update.json`：版本更高时提示更新，下载 zip 后校验 sha256，再交给内置 applier 停服、备份、替换、健康检查与回滚。
 
+## 代码签名
+
+Windows 安装包与主程序使用 [SignPath Foundation](https://signpath.org/) 提供的免费开源代码签名服务签名（申请与接入中）。证书由 SignPath Foundation 签发，私钥保存在其 HSM 中，构建由 GitHub Actions 从本仓库源码完成。
+
+## 隐私
+
+通感是本地优先软件：默认不收集、不上传任何使用数据，不含遥测；只有你主动点击「检查更新」或外部链接时才会联网。经验正文、索引、备份与设置都保存在本机数据目录。
+
 ## License
 
 MIT © 2026 YG
